@@ -3,43 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VCT 2026 Playbook — أرشيف وتحليل</title>
+  <title>VCT Micro-Analyst</title>
   <style>
     :root {
-      --bg: #0e1318;
-      --surface: #161d24;
-      --surface-2: #1c252e;
-      --line: #2a3642;
+      --bg: #0d1217;
+      --card: #151c24;
+      --card2: #1b242f;
+      --line: #293543;
       --mint: #5ec2b7;
       --sky: #7aa6d6;
-      --amber: #d9b36c;
-      --text: #e8eef2;
-      --muted: #9aaab8;
+      --sand: #d8b878;
+      --txt: #e9eff4;
+      --mut: #99aab9;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top, #15202a 0%, var(--bg) 55%);
-      color: var(--text);
-      padding: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #131b23 0%, var(--bg) 45%);
+      color: var(--txt);
+      padding: 15px;
       line-height: 1.65;
     }
-    .app { max-width: 960px; margin: auto; display: grid; gap: 14px; }
-    .header {
-      background: var(--surface);
+    .wrap { max-width: 960px; margin: auto; display: grid; gap: 13px; }
+    .top {
+      background: var(--card);
       border: 1px solid var(--line);
       border-radius: 16px;
-      padding: 16px 18px;
+      padding: 16px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
-    .title { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: 0.2px; }
-    .sub { color: var(--muted); font-size: 13px; }
-    .badge {
+    .pill {
       background: rgba(94, 194, 183, 0.12);
       color: var(--mint);
       border: 1px solid rgba(94, 194, 183, 0.35);
@@ -48,291 +46,259 @@
       font-size: 12px;
       font-weight: 600;
     }
-    .rail {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      -webkit-overflow-scrolling: touch;
-    }
-    .chip {
-      flex: 0 0 auto;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      min-height: 44px;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-    .chip.active {
-      background: rgba(122, 166, 214, 0.16);
-      border-color: var(--sky);
-      color: #fff;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; }
-    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+    .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 13px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
     .card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 16px;
       display: grid;
-      gap: 12px;
+      gap: 11px;
     }
-    .section-label {
-      font-size: 12px;
-      color: var(--mint);
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-    .tags { display: flex; flex-wrap: wrap; gap: 7px; }
-    .tag {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 6px 11px;
-      font-size: 13px;
-    }
-    .tag.init { border-color: rgba(94, 194, 183, 0.45); color: var(--mint); }
-    .rounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
-    .r-btn {
-      background: var(--surface-2);
-      color: var(--text);
+    label { font-size: 12px; color: var(--mint); font-weight: 700; display: block; margin-bottom: 4px; }
+    select, input {
+      width: 100%;
+      background: var(--card2);
+      color: var(--txt);
       border: 1px solid var(--line);
       border-radius: 11px;
-      padding: 9px 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: right;
+      padding: 10px 12px;
+      font-size: 14px;
     }
-    .r-btn.active { border-color: var(--mint); background: rgba(94, 194, 183, 0.14); }
     .box {
-      background: var(--surface-2);
+      background: var(--card2);
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 12px 14px;
     }
-    .note-warn {
-      border-right: 3px solid var(--amber);
-      padding-right: 10px;
-      color: var(--muted);
-      font-size: 13px;
+    .chain { display: grid; gap: 8px; }
+    .step {
+      border-right: 3px solid var(--sky);
+      padding: 4px 10px;
+      background: rgba(122, 166, 214, 0.06);
+      border-radius: 8px;
+      font-size: 14px;
     }
-    .drill-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
-      margin-top: 8px;
-    }
-    .btn-copy {
+    .step.mint { border-color: var(--mint); background: rgba(94, 194, 183, 0.07); }
+    .step.sand { border-color: var(--sand); background: rgba(216, 184, 120, 0.08); }
+    .mut { color: var(--mut); font-size: 13px; }
+    .btn {
       background: rgba(94, 194, 183, 0.16);
       color: var(--mint);
       border: 1px solid rgba(94, 194, 183, 0.4);
       border-radius: 10px;
-      padding: 8px 13px;
-      font-size: 13px;
+      padding: 10px 13px;
       font-weight: 600;
       cursor: pointer;
     }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .score { font-weight: 700; color: var(--sky); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .matrix-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .m-btn {
+      text-align: right;
+      background: var(--card2);
+      color: var(--txt);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+      cursor: pointer;
+      display: grid;
+      gap: 4px;
+      transition: 0.15s ease;
+    }
+    .m-btn.active {
+      border-color: var(--sand);
+      background: rgba(216, 184, 120, 0.12);
+    }
+    .fix-box {
+      border-right: 3px solid var(--mint);
+      background: rgba(94, 194, 183, 0.07);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="header">
+  <div class="wrap">
+    <header class="top">
       <div>
-        <h1 class="title">VCT 2026 Playbook</h1>
-        <div class="sub">مباريات 2026 الموثّقة + تفكيك الراوندات + قائمة تقليد عملية</div>
+        <strong>VCT Micro-Analyst</strong>
+        <div class="mut">تفكيك أدق التفاصيل: حركة → اقتصاد → قرار → تقليد → تصحيح</div>
       </div>
-      <span class="badge">واجهة هادئة • جوال</span>
+      <span class="pill">محرك تحليل محلي</span>
     </header>
 
-    <div class="rail" id="matchRail"></div>
+    <div class="grid">
+      <section class="card">
+        <div>
+          <label>التشكيلة / الفكرة</label>
+          <select id="comp">
+            <option value="double-init">Double Initiator (طبقتا كشف وإزعاج)</option>
+            <option value="exec-split">Split Execute (تقاطع ممرين)</option>
+            <option value="eco-trap">Anti-Eco / Trap (مصيدة اقتصادية)</option>
+          </select>
+        </div>
 
-    <div class="grid-2">
-      <section class="card" id="matchCard"></section>
-      <section class="card" id="compReasonCard"></section>
+        <div>
+          <label>أبسط تفصيل لاحظته في الراوند</label>
+          <select id="micro">
+            <option value="late-smoke">تأخير السموك 1.5 ثانية بعد الكشف</option>
+            <option value="dry-swing">فتح زاوية جافة بدون فلاش</option>
+            <option value="early-util">صرف أداة كشف في أول 10 ثوانٍ</option>
+            <option value="slow-plant">تأخير زرع السبايك رغم إفراغ الموقع</option>
+          </select>
+        </div>
+
+        <div>
+          <label>فرق الكريدت / الحالة</label>
+          <select id="econ">
+            <option value="even">متعادل (Full vs Full)</option>
+            <option value="down">أقل اقتصادياً (Force / Eco)</option>
+            <option value="up">أفضل اقتصادياً (Anti-Eco)</option>
+          </select>
+        </div>
+
+        <button class="btn" id="copyBtn">نسخ التحليل والتصحيح</button>
+      </section>
+
+      <section class="card" id="output"></section>
     </div>
 
-    <section class="card" id="roundCard"></section>
+    <section class="card">
+      <div class="row">
+        <strong>مصفوفة الأخطاء السريعة وتصحيح الراوند التالي</strong>
+        <span class="pill">اضغط الغلطة لتثبيت التصحيح</span>
+      </div>
+      <div class="matrix-grid" id="mistakeMatrix"></div>
+      <div class="fix-box" id="fixOutput"></div>
+    </section>
   </div>
 
   <script>
-    const matches = [
+    const microMap = {
+      "late-smoke": {
+        meaning: "إجبار المدافع على كشف نفسه لثانية قبل إغلاق خط الدعم.",
+        risk: "لو القناص جاهز قد يأخذ أول لقطة قبل نزول السموك.",
+        copy: "اطلب السموك بعد سماع صوت تراجع المدافع وليس مع صافرة الدخول."
+      },
+      "dry-swing": {
+        meaning: "اختبار ردّة الفعل أو توفير الفلاش لمرحلة الـ Post-Plant.",
+        risk: "مكلف جداً في السولو كيو إذا لم يكن التداول (Trade) جاهزاً.",
+        copy: "استخدمه فقط مع Jiggle Peek أو زاوية ضيقة جداً."
+      },
+      "early-util": {
+        meaning: "شراء معلومات مبكرة لقراءة الروتيشن أو إجبار فلاش دفاعي.",
+        risk: "يضعف الـ Retake إذا طال الراوند.",
+        copy: "لا تكرره في راوندين متتاليين حتى لا يحفظ الخصم التوقيت."
+      },
+      "slow-plant": {
+        meaning: "تنظيف الزوايا الخلفية واصطياد الدوران قبل تثبيت الوقت.",
+        risk: "قد ينفد الوقت أو يرتفع عدد المهاجمين في الفلانك.",
+        copy: "ازرع فوراً إذا كان معك دخان/جدار يغطي الزاوية الرئيسية."
+      }
+    };
+
+    const compMap = {
+      "double-init": "في Double Initiator، الأداة الأولى تكشف والثانية تطرد؛ أي تأخير يفسد السلسلة.",
+      "exec-split": "في الـ Split، التزامن أهم من السرعة؛ دخول طرف قبل الآخر يعطي الخصم 1v1 متتالية.",
+      "eco-trap": "في الفارق الاقتصادي، الهدف تقليل المسافات وكسر خط النظر لا كسب اشتباك طويل."
+    };
+
+    const econMap = {
+      "even": "في التوازن الاقتصادي، الخطأ الفردي يُعاقَب فوراً؛ التداول أولاً.",
+      "down": "تحت الضغط الاقتصادي، البحث عن سلاح واحد أو إرباك الزاوية نجاح بحد ذاته.",
+      "up": "بأفضلية الاقتصاد، تجنب التمركز الفردي القريب حتى لا تُسلم أسلحة."
+    };
+
+    const mistakes = [
       {
-        id: "champs-gf",
-        event: "Champions 2026 — Grand Final",
-        teams: "LOUD vs Team Vitality",
-        score: "3 - 1",
-        maps: "Summit 13-11 • Lotus 8-13 • Sunset 13-5 • Haven 13-10",
-        compFocus: "Double Initiator / Info-Layered",
-        comp: [
-          { name: "Initiator #1 (كشف/معلومة)", init: true },
-          { name: "Initiator #2 (إزعاج/فلاش)", init: true },
-          { name: "Controller", init: false },
-          { name: "Duelist", init: false },
-          { name: "Sentinel / Anchor", init: false }
-        ],
-        whyComp: "طبقتا كشف وإزعاج تسمح بكسر الزوايا الضيقة في Summit وHaven وتأمين الـ Post-Plant بدون دخول أعمى.",
-        tradeoff: "تقل المرونة الدفاعية الثابتة إذا تأخر الروتيشن؛ الفرضيات هنا مبنية على نتائج الخرائط وليست كولز صوتية منشورة.",
-        rounds: [
-          {
-            label: "Pistol (R1)",
-            verified: "بداية سريعة تحسم المساحة الأولى وتفرض إيقاع الخريطة.",
-            hypothesis: "دمج كشف أولي مع فلاش متأخر لإخراج لاعب الزاوية قبل التبادل.",
-            counter: "لو كان الدفاع متكتلاً، ينسحبون لإعادة الضبط بدل خسارة العدد.",
-            drill: ["كشف الزاوية القريبة أولاً", "تغطية خط الدوران بسموك", "تداول قتل فوري بدون إطالة"]
-          },
-          {
-            label: "Anti-Eco / Bonus",
-            verified: "الحفاظ على الاقتصاد يحدد استمرارية الضغط في الشوط.",
-            hypothesis: "تجميع الأدوات في موقع واحد لكسر الأسلحة الخفيفة من مسافة متوسطة.",
-            counter: "تجنب المواجهات القريبة الضيقة مع الخصم.",
-            drill: ["تثبيت زاوية بعيدة", "عدم تفريق القدرات بلا هدف", "حماية السلاح الأقوى"]
-          },
-          {
-            label: "Mid-Half Gun",
-            verified: "تبدّل السيطرة بين الخرائط (مثل Lotus 8-13 مقابل Sunset 13-5).",
-            hypothesis: "إشغال ممر ثم تحويل الضغط بقدرات الإنشييتر الثانية لفتح السايت.",
-            counter: "مراقبة الفلانك المتأخر قبل الالتزام بالزرع.",
-            drill: ["إشغال 15 ثانية أولى", "تفعيل أداة الإزعاج مع الدخول", "توزيع زوايا ما بعد الزرع"]
-          }
-        ]
+        id: "no-flank",
+        title: "نسيان الفلانك أثناء الدخول",
+        tag: "Macro / Awareness",
+        symptom: "انكشاف ظهر الفريق بعد الزرع أو أثناء التطهير.",
+        nextRound: "ثبّت فخاً أو كاميرا/صوتاً على المسار الخلفي، أو أبقِ لاعباً يراقب الفلانك قبل التزام بقية الفريق بالسايت."
       },
       {
-        id: "champs-lf",
-        event: "Champions 2026 — Lower Final",
-        teams: "Team Vitality vs 100 Thieves",
-        score: "3 - 1",
-        maps: "Split 13-5 • Summit 10-13 • Lotus 11-13 • Ascent 9-13",
-        compFocus: "Map Control & Split",
-        comp: [
-          { name: "Initiator #1", init: true },
-          { name: "Initiator #2", init: true },
-          { name: "Controller", init: false },
-          { name: "Duelist", init: false },
-          { name: "Flex / Sentinel", init: false }
-        ],
-        whyComp: "مناسب لتفكيك المواقع المتقاربة في Split وAscent عبر إجبار المدافع على استخدام أدواته مبكراً.",
-        tradeoff: "يتطلب انضباطاً عالياً ضد الـ Retake المنظم.",
-        rounds: [
-          {
-            label: "Execute",
-            verified: "حسم Split 13-5 أظهر تفوقاً واضحاً في فرض المساحة.",
-            hypothesis: "إغلاق خط الدعم ثم كشف زاوية الزرع بأداة ثانية.",
-            counter: "تحويل فوري إذا ظهر تكدس دفاعي مزدوج.",
-            drill: ["سموك خط العودة", "كشف الزاوية الميتة", "زرع آمن مع تغطية"]
-          },
-          {
-            label: "Retake",
-            verified: "الجولات المتقاربة في Lotus وAscent حُسمت بإدارة الموارد.",
-            hypothesis: "تزامن فلاش الإنشييتر مع دخول المجموعتين من ممرين.",
-            counter: "تأجيل الدخول ثوانٍ لانتظار انتهاء أدوات التأخير.",
-            drill: ["توحيد توقيت الدخول", "تنظيف الزوايا بالترتيب", "عدم كشف الموقع مبكراً"]
-          }
-        ]
+        id: "early-smoke",
+        title: "صرف الدخان مبكراً بلا ضغط",
+        tag: "Utility Timing",
+        symptom: "انتهاء السموك قبل وصول الدخول فيفتح خط الدعم للخصم.",
+        nextRound: "أجّل السموك حتى سماع أول أداة كشف أو فلاش، وبدّل بين سموك عميق وآخر على حافة المدخل."
       },
       {
-        id: "london-gf",
-        event: "Masters London 2026",
-        teams: "Paper Rex vs Leviatán",
-        score: "2 - 3",
-        maps: "سلسلة نهائية حاسمة في لندن",
-        compFocus: "Tempo vs Structure",
-        comp: [
-          { name: "Initiator #1", init: true },
-          { name: "Initiator #2", init: true },
-          { name: "Controller", init: false },
-          { name: "Duelist", init: false },
-          { name: "Sentinel", init: false }
-        ],
-        whyComp: "موازنة بين سرعة الدخول وتأمين المعلومات في السلاسل الطويلة (Bo5).",
-        tradeoff: "استنزاف الموارد مبكراً قد يضعف جولات الحسم المتأخرة.",
-        rounds: [
-          {
-            label: "Tempo Hit",
-            verified: "مباراة متقاربة حُسمت بأدق تفاصيل التوقيت.",
-            hypothesis: "ضغط مزدوج على المعلومة لكسر تمركز القناص أو الزوايا الثابتة.",
-            counter: "تهدئة الإيقاع في الجولة التالية لحفظ الاقتصاد.",
-            drill: ["كشف سريع بدون انكشاف", "تداول فوري عند أول تماس", "حفظ قدرة للـ Post-Plant"]
-          }
-        ]
+        id: "bad-retake",
+        title: "فشل الـ Retake بدخول متفرق",
+        tag: "Post-Plant / Tempo",
+        symptom: "دخول اللاعبين واحداً تلو الآخر وخسارة مواجهات 1v1 متتالية.",
+        nextRound: "اتفقوا على عدّ تنازلي موحّد (3-2-1) لدمج الفلاش مع أول زاوية، ولا تفتحوا الزرع إلا بعد كسر الزاوية القريبة."
+      },
+      {
+        id: "force-tilt",
+        title: "فورس عشوائي بعد خسارة",
+        tag: "Economy Discipline",
+        symptom: "كسر اقتصاد الفريق لراوندين متتاليين دون خطة تقليل مسافات.",
+        nextRound: "وحّدوا الشراء حول سلاح اقتصادي واحد أو احفظوا بوضوح لتأمين Full Buy مضمون في الجولة الثالثة."
       }
     ];
 
-    let mIdx = 0, rIdx = 0;
+    let activeMistake = 0;
 
-    function render() {
-      const rail = document.getElementById("matchRail");
-      rail.innerHTML = "";
-      matches.forEach((m, i) => {
-        const b = document.createElement("button");
-        b.className = "chip" + (i === mIdx ? " active" : "");
-        b.textContent = `${m.teams} (${m.score})`;
-        b.onclick = () => { mIdx = i; rIdx = 0; render(); };
-        rail.appendChild(b);
+    const compEl = document.getElementById("comp");
+    const microEl = document.getElementById("micro");
+    const econEl = document.getElementById("econ");
+    const outEl = document.getElementById("output");
+    const matrixEl = document.getElementById("mistakeMatrix");
+    const fixEl = document.getElementById("fixOutput");
+
+    function renderMatrix() {
+      matrixEl.innerHTML = "";
+      mistakes.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "m-btn" + (idx === activeMistake ? " active" : "");
+        btn.innerHTML = `<span class="mut">${item.tag}</span><strong>${item.title}</strong>`;
+        btn.onclick = () => {
+          activeMistake = idx;
+          renderMatrix();
+        };
+        matrixEl.appendChild(btn);
       });
 
-      const m = matches[mIdx];
-      document.getElementById("matchCard").innerHTML = `
-        <div class="section-label">المباراة والنتيجة الموثّقة</div>
-        <div class="row"><strong style="font-size:17px">${m.teams}</strong><span class="score">${m.score}</span></div>
-        <div class="muted">${m.event}</div>
-        <div class="box"><div class="muted">الخرائط</div><div style="margin-top:4px">${m.maps}</div></div>
+      const current = mistakes[activeMistake];
+      fixEl.innerHTML = `
+        <div class="mut">العَرَض: ${current.symptom}</div>
+        <div style="margin-top:6px"><strong style="color:var(--mint)">تصحيح الراوند التالي:</strong> ${current.nextRound}</div>
       `;
-
-      document.getElementById("compReasonCard").innerHTML = `
-        <div class="section-label">التشكيلة ولماذا Double Initiator؟</div>
-        <div class="tags">${m.comp.map(c => `<span class="tag ${c.init ? "init" : ""}">${c.name}</span>`).join("")}</div>
-        <p class="muted" style="margin:0;color:var(--text)">${m.whyComp}</p>
-        <div class="note-warn">${m.tradeoff}</div>
-      `;
-
-      const r = m.rounds[rIdx];
-      const copyPayload = `${m.teams} (${m.event}) — ${r.label}: ${r.hypothesis} | تقليد: ${r.drill.join(" -> ")}`;
-
-      document.getElementById("roundCard").innerHTML = `
-        <div class="row">
-          <div>
-            <div class="section-label">تفكيك الراوند ووضع التقليد</div>
-            <strong>${r.label}</strong>
-          </div>
-          <button class="btn-copy" id="copyBtn">نسخ خطة التقليد</button>
-        </div>
-        <div class="rounds">
-          ${m.rounds.map((rd, i) => `<button class="r-btn ${i === rIdx ? "active" : ""}" data-r="${i}">${rd.label}</button>`).join("")}
-        </div>
-        <div class="grid-2">
-          <div class="box"><div class="section-label">مؤكد من السجل</div><div>${r.verified}</div></div>
-          <div class="box"><div class="section-label">افتراض تكتيكي (ليش كذا؟)</div><div>${r.hypothesis}</div></div>
-        </div>
-        <div class="box"><div class="section-label">البديل لو انكشفوا</div><div>${r.counter}</div></div>
-        <div>
-          <div class="section-label">قائمة التقليد (طبّقها في القيم)</div>
-          ${r.drill.map(d => `<label class="drill-item"><input type="checkbox" /> <span>${d}</span></label>`).join("")}
-        </div>
-      `;
-
-      document.querySelectorAll(".r-btn").forEach(btn => {
-        btn.onclick = () => { rIdx = Number(btn.dataset.r); render(); };
-      });
-      document.getElementById("copyBtn").onclick = () => {
-        navigator.clipboard?.writeText(copyPayload);
-      };
     }
 
+    function render() {
+      const m = microMap[microEl.value];
+      const cText = compMap[compEl.value];
+      const eText = econMap[econEl.value];
+
+      outEl.innerHTML = `
+        <div class="row"><strong>سلسلة التحليل العميق</strong><span class="pill">Micro → Macro</span></div>
+        <div class="chain">
+          <div class="step mint"><strong>1. وش تعني الحركة؟</strong><div class="mut">${m.meaning}</div></div>
+          <div class="step"><strong>2. ربط التشكيلة:</strong><div class="mut">${cText}</div></div>
+          <div class="step"><strong>3. أثر الاقتصاد:</strong><div class="mut">${eText}</div></div>
+          <div class="step sand"><strong>4. نقطة الضعف / الكسر:</strong><div class="mut">${m.risk}</div></div>
+        </div>
+        <div class="box">
+          <div class="mut" style="color:var(--mint);font-weight:700">كيف تقلّدها صح في القيم</div>
+          <div style="margin-top:4px">${m.copy}</div>
+        </div>
+      `;
+      renderMatrix();
+    }
+
+    [compEl, microEl, econEl].forEach(el => el.onchange = render);
+    document.getElementById("copyBtn").onclick = () => {
+      const m = microMap[microEl.value];
+      const current = mistakes[activeMistake];
+      const payload = `التفصيل: ${microEl.options[microEl.selectedIndex].text} | المعنى: ${m.meaning} | التقليد: ${m.copy} | الغلطة: ${current.title} | التصحيح: ${current.nextRound}`;
+      navigator.clipboard?.writeText(payload);
+    };
     render();
   </script>
 </body>
