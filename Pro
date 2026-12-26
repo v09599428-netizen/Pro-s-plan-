@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VCT 2026 Playbook — أرشيف وتحليل</title>
+  <style>
+    :root {
+      --bg: #0e1318;
+      --surface: #161d24;
+      --surface-2: #1c252e;
+      --line: #2a3642;
+      --mint: #5ec2b7;
+      --sky: #7aa6d6;
+      --amber: #d9b36c;
+      --text: #e8eef2;
+      --muted: #9aaab8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #15202a 0%, var(--bg) 55%);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.65;
+    }
+    .app { max-width: 960px; margin: auto; display: grid; gap: 14px; }
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .title { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: 0.2px; }
+    .sub { color: var(--muted); font-size: 13px; }
+    .badge {
+      background: rgba(94, 194, 183, 0.12);
+      color: var(--mint);
+      border: 1px solid rgba(94, 194, 183, 0.35);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .rail {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chip {
+      flex: 0 0 auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 44px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .chip.active {
+      background: rgba(122, 166, 214, 0.16);
+      border-color: var(--sky);
+      color: #fff;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    .section-label {
+      font-size: 12px;
+      color: var(--mint);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+    .tag.init { border-color: rgba(94, 194, 183, 0.45); color: var(--mint); }
+    .rounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+    .r-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: right;
+    }
+    .r-btn.active { border-color: var(--mint); background: rgba(94, 194, 183, 0.14); }
+    .box {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .note-warn {
+      border-right: 3px solid var(--amber);
+      padding-right: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .drill-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .btn-copy {
+      background: rgba(94, 194, 183, 0.16);
+      color: var(--mint);
+      border: 1px solid rgba(94, 194, 183, 0.4);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .score { font-weight: 700; color: var(--sky); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div>
+        <h1 class="title">VCT 2026 Playbook</h1>
+        <div class="sub">مباريات 2026 الموثّقة + تفكيك الراوندات + قائمة تقليد عملية</div>
+      </div>
+      <span class="badge">واجهة هادئة • جوال</span>
+    </header>
+
+    <div class="rail" id="matchRail"></div>
+
+    <div class="grid-2">
+      <section class="card" id="matchCard"></section>
+      <section class="card" id="compReasonCard"></section>
+    </div>
+
+    <section class="card" id="roundCard"></section>
+  </div>
+
+  <script>
+    const matches = [
+      {
+        id: "champs-gf",
+        event: "Champions 2026 — Grand Final",
+        teams: "LOUD vs Team Vitality",
+        score: "3 - 1",
+        maps: "Summit 13-11 • Lotus 8-13 • Sunset 13-5 • Haven 13-10",
+        compFocus: "Double Initiator / Info-Layered",
+        comp: [
+          { name: "Initiator #1 (كشف/معلومة)", init: true },
+          { name: "Initiator #2 (إزعاج/فلاش)", init: true },
+          { name: "Controller", init: false },
+          { name: "Duelist", init: false },
+          { name: "Sentinel / Anchor", init: false }
+        ],
+        whyComp: "طبقتا كشف وإزعاج تسمح بكسر الزوايا الضيقة في Summit وHaven وتأمين الـ Post-Plant بدون دخول أعمى.",
+        tradeoff: "تقل المرونة الدفاعية الثابتة إذا تأخر الروتيشن؛ الفرضيات هنا مبنية على نتائج الخرائط وليست كولز صوتية منشورة.",
+        rounds: [
+          {
+            label: "Pistol (R1)",
+            verified: "بداية سريعة تحسم المساحة الأولى وتفرض إيقاع الخريطة.",
+            hypothesis: "دمج كشف أولي مع فلاش متأخر لإخراج لاعب الزاوية قبل التبادل.",
+            counter: "لو كان الدفاع متكتلاً، ينسحبون لإعادة الضبط بدل خسارة العدد.",
+            drill: ["كشف الزاوية القريبة أولاً", "تغطية خط الدوران بسموك", "تداول قتل فوري بدون إطالة"]
+          },
+          {
+            label: "Anti-Eco / Bonus",
+            verified: "الحفاظ على الاقتصاد يحدد استمرارية الضغط في الشوط.",
+            hypothesis: "تجميع الأدوات في موقع واحد لكسر الأسلحة الخفيفة من مسافة متوسطة.",
+            counter: "تجنب المواجهات القريبة الضيقة مع الخصم.",
+            drill: ["تثبيت زاوية بعيدة", "عدم تفريق القدرات بلا هدف", "حماية السلاح الأقوى"]
+          },
+          {
+            label: "Mid-Half Gun",
+            verified: "تبدّل السيطرة بين الخرائط (مثل Lotus 8-13 مقابل Sunset 13-5).",
+            hypothesis: "إشغال ممر ثم تحويل الضغط بقدرات الإنشييتر الثانية لفتح السايت.",
+            counter: "مراقبة الفلانك المتأخر قبل الالتزام بالزرع.",
+            drill: ["إشغال 15 ثانية أولى", "تفعيل أداة الإزعاج مع الدخول", "توزيع زوايا ما بعد الزرع"]
+          }
+        ]
+      },
+      {
+        id: "champs-lf",
+        event: "Champions 2026 — Lower Final",
+        teams: "Team Vitality vs 100 Thieves",
+        score: "3 - 1",
+        maps: "Split 13-5 • Summit 10-13 • Lotus 11-13 • Ascent 9-13",
+        compFocus: "Map Control & Split",
+        comp: [
+          { name: "Initiator #1", init: true },
+          { name: "Initiator #2", init: true },
+          { name: "Controller", init: false },
+          { name: "Duelist", init: false },
+          { name: "Flex / Sentinel", init: false }
+        ],
+        whyComp: "مناسب لتفكيك المواقع المتقاربة في Split وAscent عبر إجبار المدافع على استخدام أدواته مبكراً.",
+        tradeoff: "يتطلب انضباطاً عالياً ضد الـ Retake المنظم.",
+        rounds: [
+          {
+            label: "Execute",
+            verified: "حسم Split 13-5 أظهر تفوقاً واضحاً في فرض المساحة.",
+            hypothesis: "إغلاق خط الدعم ثم كشف زاوية الزرع بأداة ثانية.",
+            counter: "تحويل فوري إذا ظهر تكدس دفاعي مزدوج.",
+            drill: ["سموك خط العودة", "كشف الزاوية الميتة", "زرع آمن مع تغطية"]
+          },
+          {
+            label: "Retake",
+            verified: "الجولات المتقاربة في Lotus وAscent حُسمت بإدارة الموارد.",
+            hypothesis: "تزامن فلاش الإنشييتر مع دخول المجموعتين من ممرين.",
+            counter: "تأجيل الدخول ثوانٍ لانتظار انتهاء أدوات التأخير.",
+            drill: ["توحيد توقيت الدخول", "تنظيف الزوايا بالترتيب", "عدم كشف الموقع مبكراً"]
+          }
+        ]
+      },
+      {
+        id: "london-gf",
+        event: "Masters London 2026",
+        teams: "Paper Rex vs Leviatán",
+        score: "2 - 3",
+        maps: "سلسلة نهائية حاسمة في لندن",
+        compFocus: "Tempo vs Structure",
+        comp: [
+          { name: "Initiator #1", init: true },
+          { name: "Initiator #2", init: true },
+          { name: "Controller", init: false },
+          { name: "Duelist", init: false },
+          { name: "Sentinel", init: false }
+        ],
+        whyComp: "موازنة بين سرعة الدخول وتأمين المعلومات في السلاسل الطويلة (Bo5).",
+        tradeoff: "استنزاف الموارد مبكراً قد يضعف جولات الحسم المتأخرة.",
+        rounds: [
+          {
+            label: "Tempo Hit",
+            verified: "مباراة متقاربة حُسمت بأدق تفاصيل التوقيت.",
+            hypothesis: "ضغط مزدوج على المعلومة لكسر تمركز القناص أو الزوايا الثابتة.",
+            counter: "تهدئة الإيقاع في الجولة التالية لحفظ الاقتصاد.",
+            drill: ["كشف سريع بدون انكشاف", "تداول فوري عند أول تماس", "حفظ قدرة للـ Post-Plant"]
+          }
+        ]
+      }
+    ];
+
+    let mIdx = 0, rIdx = 0;
+
+    function render() {
+      const rail = document.getElementById("matchRail");
+      rail.innerHTML = "";
+      matches.forEach((m, i) => {
+        const b = document.createElement("button");
+        b.className = "chip" + (i === mIdx ? " active" : "");
+        b.textContent = `${m.teams} (${m.score})`;
+        b.onclick = () => { mIdx = i; rIdx = 0; render(); };
+        rail.appendChild(b);
+      });
+
+      const m = matches[mIdx];
+      document.getElementById("matchCard").innerHTML = `
+        <div class="section-label">المباراة والنتيجة الموثّقة</div>
+        <div class="row"><strong style="font-size:17px">${m.teams}</strong><span class="score">${m.score}</span></div>
+        <div class="muted">${m.event}</div>
+        <div class="box"><div class="muted">الخرائط</div><div style="margin-top:4px">${m.maps}</div></div>
+      `;
+
+      document.getElementById("compReasonCard").innerHTML = `
+        <div class="section-label">التشكيلة ولماذا Double Initiator؟</div>
+        <div class="tags">${m.comp.map(c => `<span class="tag ${c.init ? "init" : ""}">${c.name}</span>`).join("")}</div>
+        <p class="muted" style="margin:0;color:var(--text)">${m.whyComp}</p>
+        <div class="note-warn">${m.tradeoff}</div>
+      `;
+
+      const r = m.rounds[rIdx];
+      const copyPayload = `${m.teams} (${m.event}) — ${r.label}: ${r.hypothesis} | تقليد: ${r.drill.join(" -> ")}`;
+
+      document.getElementById("roundCard").innerHTML = `
+        <div class="row">
+          <div>
+            <div class="section-label">تفكيك الراوند ووضع التقليد</div>
+            <strong>${r.label}</strong>
+          </div>
+          <button class="btn-copy" id="copyBtn">نسخ خطة التقليد</button>
+        </div>
+        <div class="rounds">
+          ${m.rounds.map((rd, i) => `<button class="r-btn ${i === rIdx ? "active" : ""}" data-r="${i}">${rd.label}</button>`).join("")}
+        </div>
+        <div class="grid-2">
+          <div class="box"><div class="section-label">مؤكد من السجل</div><div>${r.verified}</div></div>
+          <div class="box"><div class="section-label">افتراض تكتيكي (ليش كذا؟)</div><div>${r.hypothesis}</div></div>
+        </div>
+        <div class="box"><div class="section-label">البديل لو انكشفوا</div><div>${r.counter}</div></div>
+        <div>
+          <div class="section-label">قائمة التقليد (طبّقها في القيم)</div>
+          ${r.drill.map(d => `<label class="drill-item"><input type="checkbox" /> <span>${d}</span></label>`).join("")}
+        </div>
+      `;
+
+      document.querySelectorAll(".r-btn").forEach(btn => {
+        btn.onclick = () => { rIdx = Number(btn.dataset.r); render(); };
+      });
+      document.getElementById("copyBtn").onclick = () => {
+        navigator.clipboard?.writeText(copyPayload);
+      };
+    }
+
+    render();
+  </script>
+</body>
+</html>
